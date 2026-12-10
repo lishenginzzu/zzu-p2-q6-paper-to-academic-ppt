@@ -1,0 +1,14 @@
+# Core PPTX generation and image sizing
+python-pptx>=0.6.23
+Pillow>=9.5.0
+
+# PDF parsing, figure extraction, and PDF->PNG preview rendering.
+# pymupdf is preferred for raster extraction, vector-figure cropping and PDF->PNG;
+# pypdf is a pure-Python text fallback if pymupdf cannot be installed.
+pymupdf>=1.23.0
+pypdf>=3.17.0
+
+# Optional system utilities (verified dynamically at runtime via environment/resources.yaml):
+# - libreoffice / soffice (for PPTX -> PDF rendering)
+# - poppler-utils / pdftoppm (fallback for PDF -> PNG rendering)
+# - fontconfig / fc-list (for installed CJK/Latin font discovery)

@@ -1,0 +1,27 @@
+{
+  "case_id": "demo-thermogate-001",
+  "note": "ILLUSTRATIVE DEMO OUTPUT FORMAT ONLY — NOT an official competition run.",
+  "status": "completed",
+  "pptx_path": "/tmp/demo_out/demo_deck.pptx",
+  "pdf_path": "/tmp/demo_out/demo_deck.pdf",
+  "preview_pngs": [
+    "/tmp/demo_out/previews/slide_01.png",
+    "/tmp/demo_out/previews/slide_02.png",
+    "/tmp/demo_out/previews/slide_03.png",
+    "/tmp/demo_out/previews/slide_04.png",
+    "/tmp/demo_out/previews/slide_05.png",
+    "/tmp/demo_out/previews/slide_06.png"
+  ],
+  "slide_count": 6,
+  "render_status": "rendered_pdf_and_png",
+  "audit_summary": {
+    "overall_status": "pass",
+    "fail_count": 0,
+    "warn_count": 0
+  },
+  "evidence_map_path": "/tmp/demo_out/evidence_map.json",
+  "uncertainties": [
+    "Slide 3: Demo input is Markdown without embedded raster for Fig. 1; rendered structured reference card."
+  ],
+  "revisions": []
+}

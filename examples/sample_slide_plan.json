@@ -1,0 +1,226 @@
+{
+  "metadata": {
+    "paper_title": "ThermoGate: Adaptive Thermal-Aware Scheduling for Edge Vision Transformers",
+    "audience": "Systems & ML research group seminar",
+    "duration_min": 5,
+    "page_limit": 6,
+    "language": "en",
+    "demo_notice": "ILLUSTRATIVE DEMO PLAN — NOT an official competition case."
+  },
+  "slides": [
+    {
+      "layout": "title_slide",
+      "storyline_role": "title_positioning",
+      "title": "ThermoGate: Thermal-Aware Token Scheduling for Edge ViTs",
+      "subtitle": "Eliminating 41.2% thermal latency spikes without static accuracy penalties",
+      "meta_line": "A. Lin, B. Zhao, C. Chen (Demo Research Lab, 2026) | 5-Min Seminar Deck",
+      "evidence": [
+        {
+          "ref_id": "Abstract",
+          "page": 1,
+          "verbatim": "ThermoGate reduces p99 latency from 48.6 ± 1.4 ms to 29.4 ± 0.8 ms",
+          "support": "direct",
+          "source_attribution": "this_paper",
+          "content_nature": "protocol_setup"
+        }
+      ],
+      "speaker_notes": {
+        "target_seconds": 25,
+        "opening_transition": "Good afternoon everyone. Today I will present ThermoGate, a closed-loop scheduler for running Vision Transformers reliably on fanless edge hardware.",
+        "key_emphasis": "State our single takeaway upfront: by adapting token pruning to live chip temperature, we cut p99 latency by 39.5% while holding Top-1 accuracy within 0.3% of FP16.",
+        "methodology_or_data_context": "Evaluated on Jetson Orin Nano 15 W passive heatsink at 25 °C ambient on ImageNet-1K (n = 50,000).",
+        "qa_backup": "If asked why ViTs rather than CNNs: ViTs expose uniform token-pruning knobs that scale compute smoothly without retraining (Sec. 5 notes CNN generalization as future work).",
+        "closing_bridge": "Let us first look at why existing edge compression approaches fail under sustained thermal load."
+      }
+    },
+    {
+      "layout": "two_column_compare",
+      "storyline_role": "problem_gap",
+      "title": "Static compression wastes cool headroom yet still throttles under sustained load",
+      "left_column": {
+        "header": "Prior Work Limitations",
+        "bullets": [
+          "Fanless ViT inference hits 85 °C throttling after 180 s (+41.2% latency spike).",
+          "Static-INT8 (Liu et al., 2024) pays a fixed -2.1% Top-1 penalty even when cool.",
+          "Dynamic-EViT (Park et al., 2025) ignores thermal headroom and still peaks at 85.1 °C."
+        ]
+      },
+      "right_column": {
+        "header": "This Paper's Insight (ThermoGate)",
+        "bullets": [
+          "Treat on-chip junction temperature as a first-class control signal.",
+          "Adjust token pruning ratio r(t) in [0.0, 0.35] dynamically via 5 s temperature prediction.",
+          "Keep full accuracy when cool; shed tokens smoothly before throttling triggers."
+        ]
+      },
+      "evidence": [
+        {
+          "ref_id": "Sec. 1 & Table 1",
+          "page": 1,
+          "verbatim": "Continuous edge vision workloads trigger SoC thermal limits (85 °C) within 3 minutes",
+          "support": "direct",
+          "source_attribution": "mixed_comparison",
+          "content_nature": "empirical_data"
+        }
+      ],
+      "speaker_notes": {
+        "target_seconds": 55,
+        "opening_transition": "Most edge benchmarks only measure 10-second warm-up bursts, hiding what happens during real 30-minute deployments.",
+        "key_emphasis": "Contrast the left column (prior work's fixed trade-offs) against our closed-loop idea on the right.",
+        "methodology_or_data_context": "Throttling threshold is 85 °C on passive-cooled Jetson Orin Nano (15 W mode); Static-INT8 drops from 80.1% to 78.0% Top-1.",
+        "qa_backup": "Q: Why not just add a fan? A: Industrial and wearable edge enclosures require fanless passive cooling for dust/reliability (Sec. 1).",
+        "closing_bridge": "Next, let us see how ThermoGate's control loop is structured."
+      }
+    },
+    {
+      "layout": "assertion_figure_split",
+      "storyline_role": "method_framework",
+      "title": "A 5-second thermal predictor drives closed-loop token pruning via Eq. (1)",
+      "figure_position": "left",
+      "figure": {
+        "ref_id": "Fig. 1",
+        "image_path": "",
+        "nature_label": "Schematic / Method",
+        "caption": "Fig. 1: ThermoGate closed-loop architecture (Schematic illustration, not empirical data).",
+        "fallback_summary": "On-chip Temp Sensor -> 2-Layer PID Predictor (5 s horizon) -> Pruning Ratio r(t) in [0, 0.35] -> ViT Token Gate"
+      },
+      "panel_header": "Core Formulation (Eq. 1)",
+      "bullets": [
+        "Objective: L_sched = 0.7 * max(0, T_pred - 78 °C) + 0.3 * (1 - Acc_est(r)).",
+        "Target ceiling T_target = 78 °C leaves a 7 °C safety margin below throttling.",
+        "Lightweight controller adds negligible overhead and needs 60 s per-device calibration."
+      ],
+      "evidence": [
+        {
+          "ref_id": "Fig. 1 & Eq. (1)",
+          "page": 1,
+          "verbatim": "Conceptual schematic of the ThermoGate closed-loop thermal-aware token scheduler",
+          "support": "direct",
+          "source_attribution": "this_paper",
+          "content_nature": "schematic_illustration"
+        }
+      ],
+      "uncertainties": [
+        "Demo input is Markdown without embedded raster for Fig. 1; rendered structured reference card."
+      ],
+      "speaker_notes": {
+        "target_seconds": 60,
+        "opening_transition": "Turning to the mechanism itself, note that Fig. 1 is a conceptual schematic of our control loop.",
+        "key_emphasis": "Walk left-to-right: telemetry feeds a 5-second lookahead predictor, which optimizes Eq. (1) to pick r(t) before temperature crosses 78 °C.",
+        "methodology_or_data_context": "Hyperparameters are alpha = 0.7, beta = 0.3, T_target = 78 °C; pruning ratio r(t) is bounded within [0.0, 0.35].",
+        "qa_backup": "Q: How expensive is calibration? A: Sec. 5 reports a one-time 60-second thermal profiling pass per device.",
+        "closing_bridge": "Let us check how this scheduler performs over a sustained 30-minute stress benchmark."
+      }
+    },
+    {
+      "layout": "assertion_table",
+      "storyline_role": "main_results",
+      "title": "ThermoGate cuts p99 latency by 39.5% while preserving 79.8% Top-1 accuracy",
+      "table": {
+        "headers": ["Method", "Source", "Top-1 Acc (%)", "p99 Latency (ms)", "Peak Temp (°C)"],
+        "rows": [
+          ["FP16-Unpruned", "Baseline", "80.1 ± 0.1", "48.6 ± 1.4", "89.2 ± 0.6"],
+          ["Static-INT8 (Liu et al., 2024)", "Prior Work", "78.0 ± 0.2", "35.1 ± 1.1", "83.4 ± 0.5"],
+          ["Dynamic-EViT (Park et al., 2025)", "Prior Work", "79.2 ± 0.2", "37.8 ± 1.2", "85.1 ± 0.7"],
+          ["ThermoGate (Ours)", "This Paper", "79.8 ± 0.1", "29.4 ± 0.8", "77.6 ± 0.4"]
+        ],
+        "highlight_row_indices": [3]
+      },
+      "bullets": [
+        "Outperforms FP16-Unpruned by -39.5% p99 latency (p < 0.001) and beats both prior works on accuracy and temperature.",
+        "Maintains peak SoC temperature at 77.6 ± 0.4 °C — 11.6 °C cooler than FP16."
+      ],
+      "evidence": [
+        {
+          "ref_id": "Table 1",
+          "page": 1,
+          "verbatim": "Sustained 30-minute edge inference benchmark on ImageNet-1K",
+          "support": "direct",
+          "source_attribution": "mixed_comparison",
+          "content_nature": "empirical_data"
+        }
+      ],
+      "speaker_notes": {
+        "target_seconds": 65,
+        "opening_transition": "Here is the headline empirical comparison across all four methods under identical 30-minute sustained stress.",
+        "key_emphasis": "Point directly to the highlighted bottom row: ThermoGate is the only method achieving sub-30 ms p99 latency while staying within 0.3% of FP16 accuracy.",
+        "methodology_or_data_context": "ImageNet-1K validation (n = 50,000), Jetson Orin Nano 15 W fanless, ambient 25 ± 1 °C, mean ± std over 3 repeated 30-minute trials.",
+        "qa_backup": "Q: Is the latency gain statistically significant? A: Abstract reports p < 0.001 comparing 29.4 ± 0.8 ms vs 48.6 ± 1.4 ms.",
+        "closing_bridge": "Beyond summary averages, how does temperature behave over the full 30-minute trajectory?"
+      }
+    },
+    {
+      "layout": "assertion_bullets_metrics",
+      "storyline_role": "deep_dive_evidence",
+      "title": "Closed-loop regulation eliminates thermal spikes across 30-minute sustained runs",
+      "metrics_cards": [
+        {"value": "29.4 ± 0.8 ms", "label": "p99 Latency (-39.5%)"},
+        {"value": "79.8 ± 0.1%", "label": "Top-1 Accuracy (ImageNet-1K)"},
+        {"value": "77.6 ± 0.4 °C", "label": "Steady-State Peak Temp"}
+      ],
+      "panel_header": "Empirical Trajectory Findings (Fig. 2)",
+      "bullets": [
+        "Zero thermal-throttling events recorded across all three 30-minute trials (n = 3 runs).",
+        "SoC temperature plateaus stably below the 78 °C target instead of oscillating above 85 °C.",
+        "Accuracy stays within 0.3% of unthrottled FP16 because pruning activates only during thermal saturation."
+      ],
+      "evidence": [
+        {
+          "ref_id": "Fig. 2 & Sec. 4",
+          "page": 1,
+          "verbatim": "ThermoGate stabilizes SoC temperature at 77.6 °C with zero thermal-throttling spikes",
+          "support": "direct",
+          "source_attribution": "this_paper",
+          "content_nature": "empirical_data"
+        }
+      ],
+      "speaker_notes": {
+        "target_seconds": 50,
+        "opening_transition": "Looking closely at the temporal behavior in Fig. 2 explains why our p99 tail latency drops so sharply.",
+        "key_emphasis": "Highlight the three KPI cards at top: stability at 77.6 °C prevents the clock-frequency cliff that hurts FP16 and Dynamic-EViT.",
+        "methodology_or_data_context": "All three metrics come from 30-minute sustained runs at 25 °C ambient on Jetson Orin Nano 15 W.",
+        "qa_backup": "Q: What is the pruning ratio at steady state? A: Bounded in [0.0, 0.35] by Eq. (1); exact steady-state r(t) curve is shown in Fig. 2.",
+        "closing_bridge": "Finally, let us summarize our contributions alongside explicit scope boundaries."
+      }
+    },
+    {
+      "layout": "summary_limitations",
+      "storyline_role": "limitations_takeaway",
+      "title": "ThermoGate stabilizes edge ViT latency, with scope bounded by ambient and architecture",
+      "left_column": {
+        "header": "Key Contributions (This Paper)",
+        "bullets": [
+          "Closed-loop thermal-aware token scheduler preventing fanless ViT throttling.",
+          "-39.5% p99 latency (29.4 ms) and -11.6 °C peak temp at 79.8% Top-1.",
+          "Beats static quantization and thermal-blind pruning on both speed and accuracy."
+        ]
+      },
+      "right_column": {
+        "header": "Limitations & Future Work (Sec. 5)",
+        "bullets": [
+          "Validated only at 25 ± 1 °C ambient; extreme heat (>40 °C) remains untested.",
+          "Evaluated on passive-cooled ARM/GPU ViTs; CNN backbones not yet validated.",
+          "Requires a one-time 60 s per-device thermal calibration pass."
+        ]
+      },
+      "evidence": [
+        {
+          "ref_id": "Abstract & Sec. 5",
+          "page": 1,
+          "verbatim": "Calibration requires 60 s of per-device thermal profiling",
+          "support": "direct",
+          "source_attribution": "this_paper",
+          "content_nature": "limitation_scope"
+        }
+      ],
+      "speaker_notes": {
+        "target_seconds": 45,
+        "opening_transition": "To wrap up, here is both what ThermoGate delivers today and where its validated boundaries lie.",
+        "key_emphasis": "Reiterate the core message: thermal telemetry unlocks a better latency-accuracy frontier than static compression.",
+        "methodology_or_data_context": "Be transparent about the 25 °C test envelope and ViT-only evaluation scope from Sec. 5.",
+        "qa_backup": "Q: Can it generalize to >40 °C automotive settings? A: Not yet validated; Eq. (1) would likely need a higher r(t) ceiling or hybrid resolution scaling.",
+        "closing_bridge": "Thank you for listening—I am happy to take questions."
+      }
+    }
+  ]
+}

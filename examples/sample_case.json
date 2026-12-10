@@ -1,0 +1,25 @@
+{
+  "case_id": "demo-thermogate-001",
+  "note": "ILLUSTRATIVE DEMO ONLY — NOT an official competition case.",
+  "task_summary": "Convert the ThermoGate paper into a 5-minute, max 6-slide academic seminar presentation with per-slide evidence mapping and speaker notes.",
+  "constraints": {
+    "audience": "Systems & ML research group seminar",
+    "duration_min": 5,
+    "page_limit": 6,
+    "language": "en"
+  },
+  "inputs": {
+    "paper": "sample_paper.md",
+    "template": null
+  },
+  "output_contract": {
+    "case_id": null,
+    "status": null,
+    "pptx_path": null,
+    "pdf_path": null,
+    "preview_pngs": [],
+    "slide_count": null,
+    "evidence_map": [],
+    "uncertainties": []
+  }
+}
